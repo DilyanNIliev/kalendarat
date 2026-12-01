@@ -7,5 +7,11 @@ RewriteCond %{HTTP_HOST} ^kalendarat\.com\.dilyanilievdesign\.com$ [OR]
 RewriteCond %{HTTP_HOST} ^www\.kalendarat\.com\.dilyanilievdesign\.com$
 RewriteRule ^(.*)$ https://kalendarat.com/$1 [R=301,L]
 
+# Основният домейн да не се индексира в търсачките (за всички файлове и страници).
+# ВАЖНО: НЕ слагайте robots.txt с "Disallow: /" – тогава Google не може да види "noindex" и страниците остават в резултатите.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+
 # Без списък с файлове, ако липсва index
 Options -Indexes
