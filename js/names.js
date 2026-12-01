@@ -17,6 +17,7 @@
     month: now.getMonth(),
     main: `<div class="crumbs"><a href="${R.home()}">Начало</a> / Имени дни</div>
     <header class="hero"><h1>Имени дни – кой има имен ден и кога</h1><p class="muted" style="max-width:64ch">Календар на имените дни в България: Ивановден, Гергьовден, Димитровден, Никулден и още. Въведете име в търсачката или го изберете от списъка по-долу.</p>
+      <p><a href="${R.moreNames()}">Още имени дни – по дати и с бърза навигация →</a></p>
       <form class="search" role="search" id="nsearch" style="max-width:520px"><label class="sr" for="nq">Име</label><input id="nq" type="search" placeholder="Напр. Георги" value="${UI.esc(q)}" autocomplete="off"><button type="submit">${UI.ICON.search}<span>Търси</span></button></form>
       <div id="nres"></div></header>
     <section><h2 style="margin-bottom:12px">Имена от А до Я</h2><div style="display:grid;gap:14px">${byLetter}</div></section>
