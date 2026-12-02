@@ -7,13 +7,18 @@
   const GROUPS = [];
   ND.FIXED.forEach(([m, d, title, names]) => GROUPS.push({ slug: slug(title), title, names, movable: false, month: m, day: d }));
   ND.MOVABLE.forEach(([off, title, names]) => GROUPS.push({ slug: slug(title), title, names, movable: true, off }));
+  // Празници с отделна страница. Останалите (добавени по-късно) са събрани в една страница – imeni-dni/oshte/ – с котви #slug
+  const OWN_PAGE = new Set(['vasilyovden', 'bogoyavlenie-yordanovden', 'ivanovden', 'antonovden', 'atanasovden', 'sv-evtimiy', 'trimata-svetiteli', 'trifon-zarezan', 'sretenie-gospodne', 'sv-haralampiy', 'sv-valentin', 'sv-chetirideset-machenitsi', 'blagoveshtenie', 'sv-ap-i-evangelist-marko', 'sv-boris-mihail', 'gergyovden', 'sv-kiril-i-metodiy', 'sv-konstantin-i-elena', 'enyovden', 'petrovden', 'sv-marina', 'ilinden', 'sv-mariya-magdalina', 'sv-panteleymon', 'golyama-bogoroditsa', 'sv-ivan-rilski', 'simeonovden', 'malka-bogoroditsa', 'krastovden', 'sv-sofiya-vyara-nadezhda-i-lyubov', 'petkovden', 'dimitrovden', 'arhangelov-den', 'sv-mina', 'sv-kozma-i-damyan', 'sv-ap-matey', 'sv-ekaterina', 'andreevden', 'sv-sava', 'nikulden', 'sv-anna', 'sv-spiridon', 'ignazhden', 'rozhdestvo-hristovo', 'stefanovden', 'sv-silvestar', 'todorovden', 'lazarovden', 'tsvetnitsa', 'velikden', 'tomina-nedelya', 'spasovden']);
+  // Допълнителните празници с поне 8 имена (по-търсени и с по-разнообразен текст) също имат собствена страница
+  const BIG_NAMES = 8;
+  GROUPS.forEach((g) => { g.extra = !OWN_PAGE.has(g.slug) && g.names.length < BIG_NAMES; });
   const groupBySlug = (s) => GROUPS.find((g) => g.slug === s);
   // За имена, които празнуват на няколко дати, основната е първа
-  const PRIMARY = { Мария: 'golyama-bogoroditsa', Мариана: 'golyama-bogoroditsa', Марияна: 'golyama-bogoroditsa', Мариела: 'golyama-bogoroditsa', Иван: 'ivanovden', Ивана: 'ivanovden', Ивелин: 'ivanovden', Йоан: 'ivanovden', Васил: 'vasilyovden', Григор: 'trimata-svetiteli', Елена: 'sv-konstantin-i-elena', Ангел: 'arhangelov-den', Петко: 'petrovden', Пенка: 'petrovden', Пенко: 'petrovden', Ана: 'sv-anna', Анна: 'sv-anna' };
+  const PRIMARY = { Симеон: 'simeonovden', Симо: 'simeonovden', Симона: 'simeonovden', Валентин: 'sv-valentin', Валентина: 'sv-valentin', Валя: 'sv-valentin', Гергин: 'gergyovden', Кристина: 'krastovden', Младен: 'sv-chetirideset-machenitsi', Рада: 'blagoveshtenie', Енчо: 'enyovden', Еньо: 'enyovden', Мария: 'golyama-bogoroditsa', Мариана: 'golyama-bogoroditsa', Марияна: 'golyama-bogoroditsa', Мариела: 'golyama-bogoroditsa', Иван: 'ivanovden', Ивана: 'ivanovden', Ивелин: 'ivanovden', Йоан: 'ivanovden', Васил: 'vasilyovden', Григор: 'trimata-svetiteli', Елена: 'sv-konstantin-i-elena', Ангел: 'arhangelov-den', Петко: 'petrovden', Пенка: 'petrovden', Пенко: 'petrovden', Ана: 'sv-anna', Анна: 'sv-anna' };
   const groupsFor = (name) => {
     const l = GROUPS.filter((g) => g.names.some((n) => n.toLowerCase() === name.toLowerCase()));
     const pk = PRIMARY[name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()];
-    return l.sort((a, b) => (b.slug === pk) - (a.slug === pk));
+    return l.sort((a, b) => (b.slug === pk) - (a.slug === pk) || a.extra - b.extra);
   };
   const groupDate = (g, y) => (g.movable ? BG.addDays(BG.easter(y), g.off) : new Date(y, g.month - 1, g.day));
 
@@ -78,7 +83,8 @@
     holidays: () => 'praznici/',
     church: () => 'cherkoven-kalendar/',
     names: () => 'imeni-dni/',
-    group: (s, hash) => `imen-den/${s}/${hash ? '#' + hash : ''}`,
+    group: (s, hash) => (GROUPS.find((g) => g.slug === s && g.extra) ? `imeni-dni/oshte/#${s}` : `imen-den/${s}/${hash ? '#' + hash : ''}`),
+    moreNames: () => 'imeni-dni/oshte/',
     holiday: (id) => `praznik/${id}/`,
     vac: () => 'vakancii/',
     wishes: (occ) => (occ && OCC_SLUG[occ] ? `pozhelaniya/${OCC_SLUG[occ]}/` : 'pozhelaniya/'),

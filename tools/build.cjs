@@ -41,19 +41,19 @@ BG.YEARS.forEach((y) => {
   add({ path: `pochivni-dni-${y}/`, script: 'days', type: 'days', page: { year: y }, title: `Почивни дни ${y} – официални празници и мостове | ${SITE}`, desc: `Всички официални почивни дни през ${y} г.: ${workOff} почивни дни в седмицата. Великден е на ${fmt(d.easter)}. Мостове, дълги почивки и таблица по дати.`, pri: y === RT.DEFAULT_YEAR ? 0.95 : 0.8, crumbs: [[`Почивни дни ${y}`, `pochivni-dni-${y}/`]] });
 });
 add({ path: 'praznici/', script: 'praznici', type: 'praznici', title: `Празници и почивни дни в България ${today.getFullYear()} | ${SITE}`, desc: 'Официални празници, национални дати, църковни празници и пости в България. Дати и обичаи за всеки празник.', pri: 0.85, crumbs: [['Празници', 'praznici/']] });
+const EXTRA_GROUPS = RT.GROUPS.filter((g) => g.extra);
+add({ path: 'imeni-dni/oshte/', script: 'imenaoshte', extra: ['namedesc'], type: 'names', title: `Още имени дни – Св. Нина, Антим, Татяна и други по дати | ${SITE}`, desc: trim(`${EXTRA_GROUPS.length} допълнителни имени дни по православния календар – дата, празник и всички имена, които празнуват. Бърза навигация по месеци.`, 158), pri: 0.7, crumbs: [['Имени дни', 'imeni-dni/'], ['Още имени дни', 'imeni-dni/oshte/']] });
 add({ path: 'cherkoven-kalendar/', script: 'praznici', type: 'church', page: { type: 'church' }, title: `Църковен календар ${today.getFullYear()} – празници и пости | ${SITE}`, desc: 'Православен църковен календар: Великден, Цветница, Спасовден, Рождество, Задушници и пости. Дати по години.', pri: 0.75, crumbs: [['Църковен календар', 'cherkoven-kalendar/']] });
 add({ path: 'imeni-dni/', script: 'names', type: 'names', title: `Имени дни – кой има имен ден и кога | ${SITE}`, desc: 'Имени дни в България: Ивановден, Гергьовден, Димитровден, Никулден и още. Намерете кога имате имен ден по име.', pri: 0.8, crumbs: [['Имени дни', 'imeni-dni/']] });
 // Страниците с пожелания по получател са с noindex (малко съдържание, сходни текстове). За индексиране: INDEX_EXTRA_PAGES = true.
 const INDEX_EXTRA_PAGES = false;
-// Страници за имени дни с 1–2 имена имат малко търсене и сходен текст – с noindex, follow (отварят се нормално). За индексиране: MIN_NAMES_INDEXED = 0.
-const MIN_NAMES_INDEXED = 3;
-RT.GROUPS.forEach((g) => {
+RT.GROUPS.filter((g) => !g.extra).forEach((g) => {
   const nm = g.names.slice(0, 3);
   const list = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' и ' + nm[nm.length - 1] : nm[0];
   let y = today.getFullYear(); let d = RT.groupDate(g, y); if (d < sod) d = RT.groupDate(g, ++y);
   const t1 = `Имен ден на ${list} – ${g.title} | ${SITE}`;
   const t2 = `Имен ден на ${list} – ${fmt(d)} | ${SITE}`;
-  add({ path: `imen-den/${g.slug}/`, script: 'name', extra: ['namedesc'], type: 'group', page: { slug: g.slug }, title: t1.length <= 62 ? t1 : t2, desc: trim(`${g.title} е на ${fmt(d)} ${y}. Имен ден имат ${g.names.slice(0, 8).join(', ')}. Значение на имената, обичаи и пожелания.`, 158), pri: 0.6, noindex: g.names.length < MIN_NAMES_INDEXED, crumbs: [['Имени дни', 'imeni-dni/'], [g.title, `imen-den/${g.slug}/`]] });
+  add({ path: `imen-den/${g.slug}/`, script: 'name', extra: ['namedesc'], type: 'group', page: { slug: g.slug }, title: t1.length <= 62 ? t1 : t2, desc: trim(`${g.title} е на ${fmt(d)} ${y}. Имен ден имат ${g.names.slice(0, 8).join(', ')}. Значение на имената, обичаи и пожелания.`, 158), pri: 0.6, crumbs: [['Имени дни', 'imeni-dni/'], [g.title, `imen-den/${g.slug}/`]] });
 });
 CT.HOLIDAYS.forEach((h) => {
   let y = today.getFullYear(); if (h.date(y) < sod) y++; if (!BG.YEARS.includes(y)) y = BG.YEARS[0];
@@ -193,7 +193,12 @@ const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+
       sec('Имени дни', (p) => p.type === 'names' || p.type === 'group') + '\n' + sec('Пожелания', (p) => p.type === 'wishes' || p.type === 'wish-occ' || p.type === 'wish-rec') + '\n' + sec('За сайта', (p) => p.type === 'info'));
   }
   fs.writeFileSync(path.join(OUT, '404.html'), `<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Страницата не е намерена | ${SITE}</title><meta name="robots" content="noindex"><style>body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f6f2fd;color:#1f1236}main{max-width:560px;margin:0 auto;padding:72px 16px}a{display:inline-block;background:#6d28d9;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700}</style></head><body><main><h1>Страницата не е намерена</h1><p>Адресът не съществува или е преместен.</p><p><a href="${ORIGIN}/">Към началото</a></p></main></body></html>`);
-  if (!NOINDEX && fs.existsSync(path.join(ROOT, 'hosting/kalendarat.com.htaccess'))) fs.copyFileSync(path.join(ROOT, 'hosting/kalendarat.com.htaccess'), path.join(OUT, '.htaccess'));
+  if (!NOINDEX && fs.existsSync(path.join(ROOT, 'hosting/kalendarat.com.htaccess'))) {
+    fs.copyFileSync(path.join(ROOT, 'hosting/kalendarat.com.htaccess'), path.join(OUT, '.htaccess'));
+    // Стари адреси на страници, събрани в една (imeni-dni/oshte/) → 301 към съответната котва
+    const rules = EXTRA_GROUPS.map((g) => `RewriteRule ^imen-den/${g.slug}/?$ /imeni-dni/oshte/#${g.slug} [R=301,L,NE]`).join('\n');
+    fs.appendFileSync(path.join(OUT, '.htaccess'), `\n# Страници за имени дни, събрани в една\n${rules}\n`);
+  }
   if (ADS_ID) fs.writeFileSync(path.join(OUT, 'ads.txt'), `google.com, pub-${ADS_ID.slice(7)}, DIRECT, f08c47fec0942fa0\n`);
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   if (OUT !== ROOT) { ['css', 'js'].forEach((d) => fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true })); }

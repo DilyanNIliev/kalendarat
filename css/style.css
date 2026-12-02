@@ -415,3 +415,11 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; opaci
 @media (min-width: 720px) { .wc-months { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 719px) { .wc-months .wc-m:nth-child(2) { display: none; } }
 @media (max-width: 460px) { .wc-stats { grid-template-columns: 1fr; } }
+
+/* Още имени дни – една страница с котви */
+.jumps { display: grid; gap: 12px; }
+.jm > b { display: block; margin-bottom: 6px; }
+.oshte-m { margin: 22px 0 10px; }
+.oshte { margin-bottom: 12px; scroll-margin-top: 90px; }
+.oshte h3 { margin-bottom: 4px; }
+.oshte .top { margin-top: 8px; font-size: .9rem; }
