@@ -116,8 +116,7 @@ function shell(p, prerender) {
 <meta name="description" content="${esc(p.desc)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${NOINDEX ? 'noindex, nofollow' : p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
-<meta name="google-site-verification" content="f-GNPPzsHD5T8YouMVw1VnNYl8Hnp4tIaS8lJSKvYEw" />
-<meta name="theme-color" content="#7c3aed">
+${p.type === 'home' ? '<meta name="google-site-verification" content="f-GNPPzsHD5T8YouMVw1VnNYl8Hnp4tIaS8lJSKvYEw" />\n' : ''}<meta name="theme-color" content="#7c3aed">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${SITE}"><meta property="og:locale" content="bg_BG">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:url" content="${url}">
 <meta property="og:image" content="${abs('og.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
